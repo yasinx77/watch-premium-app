@@ -269,6 +269,7 @@ app.post("/api/hyperbeam-session", async (req, res) => {
           mode: "smooth" // Optimize video stream compression specifically for smooth movie/video playback
         },
         tag: roomId, // Use roomId as a tag so Hyperbeam reuses the active VM if it exists, preventing rate limits!
+        hide_cursor: true, // Hides the virtual PC's own mouse cursor so users only see their native cursor
         timeout: {
           inactive: 900,  // Terminate after 15 minutes of user inactivity to free up resources!
           offline: 180,   // Terminate after 3 minutes of empty session (no one connected/in iframe)!
