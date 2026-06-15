@@ -8,7 +8,7 @@ const cors = require("cors");
 // ---------------------------------------------------------------------------
 // Environment
 // ---------------------------------------------------------------------------
-const PORT = process.env.PORT || 5000;          // Render sets PORT=10000
+const PORT = process.env.PORT || 4000;          // Render sets PORT=10000
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";    // Set to your Vercel URL
 
 // ---------------------------------------------------------------------------
@@ -145,6 +145,7 @@ app.get("/api/resolve", async (req, res) => {
     console.error(`[Resolver] Scraping error:`, error);
     return res.status(500).json({ error: "Film sayfası ayrıştırılamadı. Lütfen geçerli bir film veya video linki girin." });
   }
+});
 // Real-Time Secure GIF Proxy to prevent referrer, CORS, and hotlinking restrictions
 app.get("/api/gif-proxy", async (req, res) => {
   const { id } = req.query;

@@ -13,14 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "À Deux, Sempre",
+  title: "Watch Premium",
   description: "Birlikte Film İzleme ve Bulut PC Uygulaması",
   referrer: "no-referrer",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "À Deux, Sempre",
+    title: "Watch Premium",
   },
 };
 

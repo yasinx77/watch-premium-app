@@ -244,7 +244,7 @@ export default function Home() {
             backgroundClip: "text",
           }}
         >
-          À Deux, Sempre
+          Watch Premium
         </h1>
 
         {/* Side-by-side pill buttons */}
