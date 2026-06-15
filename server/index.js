@@ -239,7 +239,7 @@ const hyperbeamSessions = {};
 
 app.post("/api/hyperbeam-session", async (req, res) => {
   const { roomId } = req.body;
-  const apiKey = req.headers["x-hyperbeam-key"];
+  const apiKey = process.env.HYPERBEAM_API_KEY || "sk_live_Xa3TF-1XLvOjALxFG9hO9ngKu3GxtZFGoaNQBJZcets";
 
   if (!roomId) {
     return res.status(400).send("roomId is required");
@@ -299,7 +299,7 @@ app.post("/api/hyperbeam-session", async (req, res) => {
 
 app.delete("/api/hyperbeam-session", async (req, res) => {
   const { roomId } = req.body;
-  const apiKey = req.headers["x-hyperbeam-key"];
+  const apiKey = process.env.HYPERBEAM_API_KEY || "sk_live_Xa3TF-1XLvOjALxFG9hO9ngKu3GxtZFGoaNQBJZcets";
 
   if (!roomId) {
     return res.status(400).send("roomId is required");

@@ -221,8 +221,7 @@ export default function Room() {
   // Premium Cloud Virtual Browser (Hyperbeam) States
   const [hyperbeamActive, setHyperbeamActive] = useState(false);
   const [hyperbeamEmbedUrl, setHyperbeamEmbedUrl] = useState<string | null>(null);
-  const [showHyperbeamKeyModal, setShowHyperbeamKeyModal] = useState(false);
-  const [hyperbeamApiKey, setHyperbeamApiKey] = useState("");
+
 
   // Camera layout and UI states
   const [webcamLayout, setWebcamLayout] = useState<"floating" | "split">("floating");
@@ -474,9 +473,7 @@ export default function Room() {
 
   // Premium Cloud Browser: Initial Check & Socket Sync
   useEffect(() => {
-    // If we already have a saved key in localStorage, pre-fill it
-    const savedKey = localStorage.getItem("hyperbeam_api_key");
-    if (savedKey) setHyperbeamApiKey(savedKey);
+
 
     // Initial check for an active room session
     const checkActiveSession = async () => {
@@ -558,20 +555,16 @@ export default function Room() {
   const handleHyperbeamClick = useCallback(async () => {
     if (hyperbeamActive) {
       if (confirm("Sanal bulut bilgisayarını sonlandırmak istiyor musunuz?")) {
-        const savedKey = localStorage.getItem("hyperbeam_api_key");
-        if (savedKey) {
-          try {
-            await fetch(`${SOCKET_URL}/api/hyperbeam-session`, {
-              method: "DELETE",
-              headers: {
-                "Content-Type": "application/json",
-                "x-hyperbeam-key": savedKey
-              },
-              body: JSON.stringify({ roomId })
-            });
-          } catch (e) {
-            console.error("Failed to delete hyperbeam session on backend:", e);
-          }
+        try {
+          await fetch(`${SOCKET_URL}/api/hyperbeam-session`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ roomId })
+          });
+        } catch (e) {
+          console.error("Failed to delete hyperbeam session on backend:", e);
         }
         setHyperbeamActive(false);
         setHyperbeamEmbedUrl(null);
@@ -580,21 +573,15 @@ export default function Room() {
       return;
     }
 
-    const savedKey = localStorage.getItem("hyperbeam_api_key");
-    if (savedKey) {
-      startHyperbeamSession(savedKey);
-    } else {
-      setShowHyperbeamKeyModal(true);
-    }
+    startHyperbeamSession();
   }, [hyperbeamActive, roomId]);
 
-  const startHyperbeamSession = async (key: string) => {
+  const startHyperbeamSession = async () => {
     try {
       const res = await fetch(`${SOCKET_URL}/api/hyperbeam-session`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "x-hyperbeam-key": key
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({ roomId })
       });
@@ -607,8 +594,6 @@ export default function Room() {
       setHyperbeamEmbedUrl(data.embedUrl);
       setHyperbeamActive(true);
       socket.emit("hyperbeam-state", { roomId, active: true, embedUrl: data.embedUrl });
-      localStorage.setItem("hyperbeam_api_key", key);
-      setShowHyperbeamKeyModal(false);
     } catch (e: any) {
       alert("Sanal bilgisayar başlatılamadı: " + e.message);
     }
@@ -1234,69 +1219,7 @@ export default function Room() {
         </button>
       )}
 
-      {/* HYPERBEAM KEY MODAL */}
-      {showHyperbeamKeyModal && (
-        <div className="absolute inset-0 z-[110] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="w-full max-w-md bg-zinc-900 border border-white/10 rounded-3xl shadow-2xl overflow-hidden my-auto">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-pink-500 to-rose-600 px-6 py-4 flex items-center justify-between">
-              <div>
-                <h2 className="text-white font-bold text-lg">☁️ Bulut PC Tarayıcısı</h2>
-                <p className="text-white/70 text-xs mt-0.5">Telefon ve PC'de sıfır donma ile birlikte izleyin!</p>
-              </div>
-              <button
-                onClick={() => setShowHyperbeamKeyModal(false)}
-                className="text-white/60 hover:text-white text-2xl leading-none"
-              >✕</button>
-            </div>
 
-            {/* Content */}
-            <div className="p-6 space-y-4 text-sm text-white/70">
-              <p className="leading-relaxed">
-                Bulut sunucularımızda çalışan güçlü bir sanal bilgisayarı odaya bağlayarak, **telefon veya PC fark etmeksizin** tüm filmleri ve videoları sıfır gecikmeyle, mükemmel ses ve görüntü kalitesiyle izleyebilirsiniz.
-              </p>
-
-              <div className="bg-white/5 p-4 rounded-2xl border border-white/5 space-y-2 text-xs">
-                <p className="font-semibold text-white">🔑 Ücretsiz API Anahtarınızı Alın (1 Dakika):</p>
-                <ol className="list-decimal list-inside space-y-1 text-white/60">
-                  <li><a href="https://hyperbeam.com" target="_blank" rel="noopener noreferrer" className="text-pink-400 hover:underline">hyperbeam.com</a> sitesine gidin.</li>
-                  <li>Ücretsiz bir hesap oluşturun.</li>
-                  <li>Developer Portal'dan **API Key** değerini kopyalayın.</li>
-                  <li>Aşağıdaki kutuya yapıştırıp "Başlat"a basın.</li>
-                </ol>
-                <p className="text-pink-400 mt-1 font-medium">💡 Her ay 10,000 dakika (~166 saat) tamamen ücretsizdir!</p>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white/50">Hyperbeam API Key</label>
-                <input
-                  type="password"
-                  value={hyperbeamApiKey}
-                  onChange={e => setHyperbeamApiKey(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-pink-500 placeholder:text-white/20"
-                  placeholder="sk_live_..."
-                />
-              </div>
-            </div>
-
-            <div className="px-6 pb-6 flex gap-3">
-              <button
-                onClick={() => setShowHyperbeamKeyModal(false)}
-                className="flex-1 bg-white/5 hover:bg-white/10 text-white font-semibold py-3 rounded-2xl transition-colors text-sm"
-              >
-                İptal
-              </button>
-              <button
-                onClick={() => startHyperbeamSession(hyperbeamApiKey)}
-                disabled={!hyperbeamApiKey.trim()}
-                className="flex-1 bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 disabled:opacity-50 text-white font-semibold py-3 rounded-2xl transition-colors text-sm shadow-lg shadow-pink-500/20"
-              >
-                Bulut PC Başlat
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
